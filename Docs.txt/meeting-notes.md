@@ -1,16 +1,13 @@
 # AI Paint Project - Kickoff Meeting
 
-### Date
+### Date 11/15/24
 Kickoff Meeting
-
-### Team Members
-- Flux Dev Team
 
 ### Important Dates
 - **Thanksgiving Break:** No work on Thanksgiving Day and the day after
 - **Holiday Break:** No work from December 24 through January 2
 
-## Project Goal
+## Project Goal for part 1
 Develop an AI-powered tool that auto-generates images based on external factors or daily events and sets them as the desktop background.
 
 ---
