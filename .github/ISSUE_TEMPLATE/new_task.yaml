@@ -1,6 +1,6 @@
 name: Create task for AI Paint
 description: Fill in details of the task.
-title: ""
+title: "[Task]: "
 body:
   - type: markdown
     attributes:
