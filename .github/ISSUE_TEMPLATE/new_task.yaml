@@ -1,11 +1,11 @@
-name: Create task for AI tutor
+name: Create task for AI Paint
 description: Fill in details of the task.
-title: "[Task]: "
+title: ""
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for hard work on the AI Tutor!
+        Thanks for hard work on the AI Paint!
   - type: input
     id: task-title
     attributes:
