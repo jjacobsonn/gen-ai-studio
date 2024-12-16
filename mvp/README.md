@@ -27,7 +27,7 @@ Please make sure you follow these steps **IN EXACT ORDER** and **DO ALL OF THEM*
 
 1. **Clone Repository:**
    ```bash
-   git clone https://github.com/your-repo/ai-paint.git
+   git clone https://github.com/spencer-thompson/ai-paint.git
    cd ai-paint/mvp
    ```
 
