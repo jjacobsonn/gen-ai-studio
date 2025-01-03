@@ -8,6 +8,8 @@
 - RAM: 32GB
 - GPU: NVIDIA RTX 3070 (8GB)
 
+---
+
 ### Dependencies:
 
 - Python (3.10 recommended)
