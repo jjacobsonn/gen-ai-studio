@@ -27,6 +27,7 @@ Run nvcc --version in CMD to verify that CUDA is properly installed.
 
 ### Run:
 All procedures are based on Windows.
+It requires about 50GB of free disk space.
 
 1. Create Python virtual environment in the flux folder.
 ```
