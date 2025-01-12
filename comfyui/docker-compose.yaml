@@ -10,19 +10,23 @@ services:
       - "--entrypoints.web.address=:80"
     ports:
       - "80:80"
-      - "8000:8000"
+      - "8080:8080"
     networks:
       - web
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    labels:
+      - traefik.http.middlewares.auth.basicauth.users=user:$$apr1$$z5oBmA9L$$NeyTc1uDAG2.XD6PKgWgI.
 
   comfyui:
     build:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
-    ports:
-      - "8188:8188"
+    depends_on:
+      - traefik
+    # ports:
+    #   - "8188:8188"
     networks:
       - web
     volumes:
@@ -39,6 +43,8 @@ services:
       - traefik.enable=true
       - traefik.http.routers.comfyui.entrypoints=web
       - traefik.http.routers.comfyui.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.comfyui.middlewares=auth
+      - traefik.http.middlewares.auth.basicauth.users=user:$$apr1$$z5oBmA9L$$NeyTc1uDAG2.XD6PKgWgI.
 
 networks:
   web:
