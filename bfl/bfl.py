@@ -7,6 +7,9 @@ import requests
 
 
 def get_result(querystring):
+    """
+    Get the image after it has finished generating.
+    """
     url = "https://api.bfl.ml/v1/get_result"
     while True:
         r = requests.get(url, params=querystring)
@@ -31,26 +34,27 @@ def main():
     # Add arguments
     parser.add_argument(
         "--model",
-        choices=["dev", "pro", "ultra"],
+        "-m",
+        choices=["dev", "d", "pro", "ultra", "u"],
         default="dev",
         help="Choose a model.",
     )
-
-    parser.add_argument("--upsampling", type=bool, default=False, help="Prompt AI Upsampling")
-    parser.add_argument("--safety", type=int, default=6, help="Safety Tolerance 1 to 6")
-    parser.add_argument("--image", type=str, default="", help="Image to use")
-    parser.add_argument("--width", type=int, default=1440, help="Width of Image")
-    parser.add_argument("--height", type=int, default=1440, help="Height of Image")
-    parser.add_argument("--steps", type=int, default=30, help="Number of steps 1-50")
-    parser.add_argument("--guidance", type=float, default=3, help="Guidance to prompt 1.5 to 5")
-    parser.add_argument("--aspect", type=str, default="2:1", help="Aspect Ratio")
-    parser.add_argument("--raw", action="store_true", help="Raw Mode")
+    parser.add_argument("-u", "--upsampling", action="store_true", help="Prompt AI Upsampling")
+    parser.add_argument("-H", "--height", type=int, default=1440, help="Height of Image")
+    parser.add_argument("-W", "--width", type=int, default=1440, help="Width of Image")
+    parser.add_argument("-S", "--safety", type=int, default=6, help="Safety Tolerance 1 to 6")
+    parser.add_argument("-i", "--image", type=str, default="", help="Image to use")
+    parser.add_argument("-s", "--steps", type=int, default=30, help="Number of steps 1-50")
+    parser.add_argument("-g", "--guidance", type=float, default=3, help="Guidance to prompt 1.5 to 5")
+    parser.add_argument("-a", "--aspect", type=str, default="2:1", help="Aspect Ratio")
+    parser.add_argument("-r", "--raw", action="store_true", help="Raw Mode")
+    parser.add_argument("prompt", type=str, help="The image to generate")
 
     # Parse the arguments
     args, other = parser.parse_known_args()
 
     payload = {
-        "prompt": " ".join(other),
+        "prompt": args.prompt + " ".join(other),
         "prompt_upsampling": args.upsampling,
         "safety_tolerance": args.safety,
         "output_format": "png",
@@ -70,7 +74,8 @@ def main():
         payload["image_prompt"] = base64_string
 
     # Branching logic
-    if args.model == "dev":
+    print(f"Using {args.model}", end=" | ")
+    if args.model.startswith("d"):
         url = "https://api.bfl.ml/v1/flux-dev"
 
         payload["width"] = args.width
@@ -87,13 +92,13 @@ def main():
         querystring = {"id": r.json()["id"]}
         get_result(querystring)
 
-    if args.model == "ultra":
+    if args.model.startswith("u"):
         url = "https://api.bfl.ml/v1/flux-pro-1.1-ultra"
 
         payload["aspect_ratio"] = args.aspect
         payload["image_prompt_strength"] = 0.2
         if args.raw:
-            payload["raw"] = True
+            payload["raw"] = False
 
         headers = {"Content-Type": "application/json", "X-Key": os.getenv("BFL_API_KEY")}
 
