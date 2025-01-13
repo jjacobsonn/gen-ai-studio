@@ -1,3 +1,11 @@
 # In my app.py file I can't figure out how to center the titles or how to 
 # manipulate the text in small adjustments
 
+# I also dont know how to allign text to the right side
+
+1-13-25
+
+Objectives:
+Learn what Docker is
+Website needs : 1 Page to showcase images, 1 Page to generate and SAVE
+Learn how to read documentation (Google streamlit and click on 'docs')
