@@ -1,0 +1,50 @@
+services:
+  traefik:
+    image: traefik:latest
+    restart: unless-stopped
+    command:
+      # - "--log.level=DEBUG"
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    networks:
+      - web
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    labels:
+      - traefik.http.middlewares.auth.basicauth.users=user:$$apr1$$z5oBmA9L$$NeyTc1uDAG2.XD6PKgWgI.
+
+  comfyui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - traefik
+    # ports:
+    #   - "8188:8188"
+    networks:
+      - web
+    volumes:
+      - /home/sthom/ai/ComfyUI/models/:/app/models/
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.comfyui.entrypoints=web
+      - traefik.http.routers.comfyui.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.comfyui.middlewares=auth
+      - traefik.http.middlewares.auth.basicauth.users=user:$$apr1$$z5oBmA9L$$NeyTc1uDAG2.XD6PKgWgI.
+
+networks:
+  web:
