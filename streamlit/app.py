@@ -36,3 +36,5 @@ with st.container ():
 #I dont know if I like the Gap or Not st.write("###")
     st.title("AI-Paint Rendition")
     st.image(img_AI, use_container_width=True)
+
+#THIS DOESNT MATTER 
