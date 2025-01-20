@@ -4,6 +4,8 @@ import streamlit as st
 #Top of the Tab
 st.set_page_config(page_title="AI-Paint", page_icon="##", layout="wide")
 
+st.sidebar.success("Select a page above")
+
 #Labeling Images
 img_house = Image.open("images/house.jpg")
 img_Michelangelo = Image.open("images/Michelangelo.png")
