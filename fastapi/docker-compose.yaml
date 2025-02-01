@@ -1,0 +1,13 @@
+version: "3.8"
+
+services:
+  fastapi:
+    build:
+      context: .  # This ensures Docker sees the FastAPI Dockerfile
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./grpc_generated:/app/grpc_generated  # Mount the gRPC-generated files
+    environment:
+      - UVICORN_CMD=uvicorn app.main:app --host 0.0.0.0 --port 8000

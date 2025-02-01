@@ -18,6 +18,7 @@ This FastAPI service handles AI-generated image requests. Currently, it returns 
     │── /legacy             # Old/discarded code
     │── test_generate_image.py  # Local test script for image generation
     │── requirements.txt    # Dependencies
+    │── docker-compose.yaml # Multi-Container setup
     │── Dockerfile          # Containerization setup
     │── README.md           # This file
 ```
@@ -57,7 +58,24 @@ uvicorn app.main:app --reload
       <img src="docs/images/img-3.png" alt="Swagger UI Health Check Endpoint" width="550" height="auto">
     </p>
 
-### 3. Test Image Generation
+### 3. Running FastAPI with Docker
+
+To run the FastAPI backend in a Docker container:
+
+```bash
+docker build -t fastapi-app .
+docker run -p 8000:8000 fastapi-app
+```
+
+- The API will be available at **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
+- Swagger UI can be accessed at **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)**
+- To stop the container, use `CTRL+C` or run:
+  ```bash
+  docker ps  # Find the container ID
+  docker stop <container_id>
+  ```
+
+### 4. Test Image Generation
 To generate a placeholder image, send a **POST request** with a text prompt:
 ```bash
 curl -X 'POST' 'http://127.0.0.1:8000/generate-image' -H 'Content-Type: application/json' -d '{"prompt": "A futuristic cyberpunk city"}'
@@ -72,7 +90,7 @@ The API returns a **Base64-encoded image** inside a JSON response:
 ```
 This is currently a **red placeholder image**.
 
-### 4. Test Image Decoding Locally
+### 5. Test Image Decoding
 To verify the API returns a valid image, run:
 ```bash
 python3 test_generate_image.py
