@@ -1,13 +1,37 @@
-## FastAPI Backend for AI Paint
+# AI-Paint FastAPI Backend (Endpoints - API Contract)
 
-## Overview
-This folder contains the backend implementation for the **AI Paint project**, built using FastAPI. It includes modules for API endpoints, utilities, and testing to support image generation, task management, and system interactions.
+This is the **backend API** for AI-Paint, responsible for **handling image generation requests**. It connects to **Duke's Streamlit frontend** and will later integrate with **Moon’s CUDA/gRPC model** and **Spencer + Mike's endpoints**.
 
-## Structure
 
-- `main.py`: The entry point of the FastAPI application.
-- `Dockerfile`: Configuration for containerizing the backend (currently a placeholder).
-- `api_contract/`: Contains the API contract documentation and example usage for external integrations.
-- `utils/`: Utility modules for managing tasks and simulating image generation.
-- `tests/`: Contains placeholder test cases for the backend.
+## **Project Structure**
 
+```
+/fastapi
+│── /app                # Main FastAPI app
+│   │── /api            # API routes (endpoints)
+│   │   ├── routes.py
+│   │── /services       # Business logic (image gen, gRPC)
+│   │   ├── image_service.py
+│   │── /models         # Pydantic schemas (data validation)
+│   │   ├── schemas.py
+│   │── main.py         # FastAPI entrypoint
+│── Dockerfile          # Containerization setup
+│── requirements.txt    # Dependencies
+│── README.md           # This file
+```
+
+## **How It Works**
+
+### **What It Does**
+- Accepts **text prompts** from Duke’s Streamlit frontend.  
+- **Returns a placeholder image** for now.  
+- Will later **connect to Moon’s CUDA model via gRPC**. 
+
+## **API Endpoints**
+- **`GET /health-check`** → Returns `"status": "running"`  
+- **`POST /generate-image`** → Accepts a prompt, returns a **base64-encoded image (placeholder for now)**  
+
+## **Next Steps**
+**1. Test FastAPI & Streamlit together**  
+**2. Prepare for CUDA model integration**  
+**3. Deploy using Docker**  
