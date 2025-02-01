@@ -1,37 +1,97 @@
-# AI-Paint FastAPI Backend (Endpoints - API Contract)
+# AI-Paint FastAPI Backend
 
-This is the **backend API** for AI-Paint, responsible for **handling image generation requests**. It connects to **Duke's Streamlit frontend** and will later integrate with **Moon’s CUDA/gRPC model** and **Spencer + Mike's endpoints**.
+## Overview
 
+This FastAPI service handles AI-generated image requests. Currently, it returns a placeholder image but will later integrate with Moon’s CUDA/gRPC model.
 
-## **Project Structure**
-
+## Directory Structure
 ```
-/fastapi
-│── /app                # Main FastAPI app
-│   │── /api            # API routes (endpoints)
-│   │   ├── routes.py
-│   │── /services       # Business logic (image gen, gRPC)
-│   │   ├── image_service.py
-│   │── /models         # Pydantic schemas (data validation)
-│   │   ├── schemas.py
-│   │── main.py         # FastAPI entrypoint
-│── Dockerfile          # Containerization setup
-│── requirements.txt    # Dependencies
-│── README.md           # This file
+    /fastapi
+    │── /app
+    │   │── /api            # API routes (endpoints)
+    │   │── /services       # Business logic (image gen, gRPC calls)
+    │   │── /models         # Pydantic schemas (data validation)
+    │   │── main.py         # FastAPI entrypoint
+    │── /grpc_generated     # gRPC protobuf-generated files
+    │── /docs               # API contract & documentation
+    │   │── api_contract    # Endpoint contracts and Duke collaboration notes
+    │── /legacy             # Old/discarded code
+    │── test_generate_image.py  # Local test script for image generation
+    │── requirements.txt    # Dependencies
+    │── Dockerfile          # Containerization setup
+    │── README.md           # This file
 ```
 
-## **How It Works**
+## Setup & Running Locally
+### 1. Install Dependencies
+First, install all required Python packages using:
+```bash
+pip install -r requirements.txt
+```
+This ensures that FastAPI, gRPC, and other dependencies are installed.
 
-### **What It Does**
-- Accepts **text prompts** from Duke’s Streamlit frontend.  
-- **Returns a placeholder image** for now.  
-- Will later **connect to Moon’s CUDA model via gRPC**. 
+### 2. Start the FastAPI Server
+Run the following command to start the API:
+```bash
+uvicorn app.main:app --reload
+```
+- **API Documentation (Swagger UI):**  
+  Once running, open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) in a browser.  
+  This interactive UI allows you to test API endpoints.
 
-## **API Endpoints**
-- **`GET /health-check`** → Returns `"status": "running"`  
-- **`POST /generate-image`** → Accepts a prompt, returns a **base64-encoded image (placeholder for now)**  
+  <p>
+    <img src="docs/images/img-2.png" alt="Swagger UI" width="380" height="auto">
+  </p>
 
-## **Next Steps**
-**1. Test FastAPI & Streamlit together**  
-**2. Prepare for CUDA model integration**  
-**3. Deploy using Docker**  
+- **Health Check Endpoint:**  
+  To confirm the server is running, use:
+  ```bash
+  curl http://127.0.0.1:8000/health-check
+  ```
+  Expected response:
+  ```json
+  { "status": "running" }
+  ```
+
+    <p>
+      <img src="docs/images/img-3.png" alt="Swagger UI Health Check Endpoint" width="550" height="auto">
+    </p>
+
+### 3. Test Image Generation
+To generate a placeholder image, send a **POST request** with a text prompt:
+```bash
+curl -X 'POST' 'http://127.0.0.1:8000/generate-image' -H 'Content-Type: application/json' -d '{"prompt": "A futuristic cyberpunk city"}'
+```
+**Expected Response:**  
+The API returns a **Base64-encoded image** inside a JSON response:
+```json
+{
+  "image_id": "f0b8e3d9-82a1-4715-bb8e-f9658f6f32e8",
+  "image_data": "<Base64-encoded image>"
+}
+```
+This is currently a **red placeholder image**.
+
+### 4. Test Image Decoding Locally
+To verify the API returns a valid image, run:
+```bash
+python3 test_generate_image.py
+```
+- This script **sends a request** to the FastAPI server.
+- It **decodes and displays** the received image.
+- Expected result: **A red placeholder image appears**.
+
+  <p>
+    <img src="docs/images/img-1.png" alt="Test Run" width="600" height="auto">
+  </p>
+
+## API Endpoints
+| Method | Endpoint            | Description |
+|--------|---------------------|-------------|
+| **GET** | `/health-check`      | Check API status |
+| **POST** | `/generate-image`    | Generates an image (placeholder for now) |
+
+## Next Steps
+1. Verify FastAPI & placeholder work
+2. Duke integrates Streamlit frontend
+3. Swap placeholder for Moon’s CUDA/gRPC model

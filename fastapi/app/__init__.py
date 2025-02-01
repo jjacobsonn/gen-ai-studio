@@ -1,8 +1,3 @@
 """
-This file initializes the `services` package.
-It allows importing service functions easily.
-
-Example usage:
-    from app.services import generate_image
+This file marks `app/` as a package so Python can import it.
 """
-from .image_service import generate_image  # Exposes `generate_image`

@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.api.routes import router
+from app.api.routes import router  # ✅ Ensure this import is correct
 
 app = FastAPI(title="AI-Paint Backend", version="1.0.0")
 

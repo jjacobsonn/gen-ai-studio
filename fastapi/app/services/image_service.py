@@ -1,10 +1,23 @@
+import sys
+import os
 import base64
 from io import BytesIO
 from uuid import uuid4
 from PIL import Image
 import grpc
-import image_pb2
-import image_pb2_grpc
+
+# Ensure FastAPI can find gRPC-generated files
+grpc_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../grpc_generated"))
+if grpc_path not in sys.path:
+    sys.path.insert(0, grpc_path)  # Prioritize gRPC imports
+
+try:
+    import image_pb2
+    import image_pb2_grpc
+except ModuleNotFoundError as e:
+    raise ImportError("Cannot find gRPC-generated files (image_pb2.py, image_pb2_grpc.py). "
+                      "Make sure they are inside `fastapi/grpc_generated/`.") from e
+
 from app.models.schemas import ImageResponse
 
 def create_placeholder_image() -> str:
@@ -22,11 +35,11 @@ def send_prompt_to_moon(prompt: str) -> bytes:
     image_req = image_pb2.FluxImage(name="fluxImage", type="png", dimension=[512, 512], data=b"")
     response = stub.setImage(image_req)
 
-    # This function will later return real image data
+    # Placeholder return; update once actual gRPC response handling is implemented
     return b""
 
 def generate_image(prompt: str) -> ImageResponse:
     """Generates an image from a given prompt. Uses a placeholder for now."""
-    image_data = create_placeholder_image()  # Swap with send_prompt_to_moon(prompt) later
+    image_data = create_placeholder_image()  # Replace with send_prompt_to_moon(prompt) later
     image_id = str(uuid4())
     return ImageResponse(image_id=image_id, image_data=image_data)
