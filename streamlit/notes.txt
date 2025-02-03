@@ -22,3 +22,9 @@ Logo: https://docs.streamlit.io/develop/api-reference/media/st.logo
 
 Progress Bar: https://docs.streamlit.io/develop/api-reference/status/st.progress
 
+didrectory of images
+you can use ls and turn it into a list of paths, make it into a dictionary 
+so that I dont have to import it all individually 
+
+svelt sites 
+skeleton ui
