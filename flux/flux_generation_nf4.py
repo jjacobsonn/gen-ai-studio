@@ -1,15 +1,54 @@
-import torch
+from huggingface_hub import hf_hub_download
+from accelerate.utils import set_module_tensor_to_device, compute_module_sizes
+from accelerate import init_empty_weights
+from convert_nf4_flux import _replace_with_bnb_linear, create_quantized_param, check_quantized_param
 from diffusers import FluxTransformer2DModel, FluxPipeline
+import safetensors.torch
+import gc
+import torch
 
 model_id = "black-forest-labs/FLUX.1-schnell"
-nf4_id = "sayakpaul/flux.1-dev-nf4-with-bnb-integration"
-model_nf4 = FluxTransformer2DModel.from_pretrained(nf4_id, torch_dtype=torch.bfloat16, cache_dir='./transformers/')
-print(model_nf4.dtype)
-print(model_nf4.config.quantization_config)
+nf4_id = "sayakpaul/flux.1-dev-nf4"
 
-pipe = FluxPipeline.from_pretrained(model_id, transformer=model_nf4, torch_dtype=torch.bfloat16, cache_dir='./models/')
-pipe.enable_model_cpu_offload() #save some VRAM by offloading the model to CPU. Remove this if you have enough GPU power
+dtype = torch.bfloat16
+is_torch_e4m3fn_available = hasattr(torch, "float8_e4m3fn")
+ckpt_path = hf_hub_download(nf4_id, filename="diffusion_pytorch_model.safetensors")
+original_state_dict = safetensors.torch.load_file(ckpt_path)
+
+with init_empty_weights():
+    config = FluxTransformer2DModel.load_config(nf4_id)
+    model = FluxTransformer2DModel.from_config(config).to(dtype)
+    expected_state_dict_keys = list(model.state_dict().keys())
+
+_replace_with_bnb_linear(model, "nf4")
+
+for param_name, param in original_state_dict.items():
+    if param_name not in expected_state_dict_keys:
+        continue
+
+    is_param_float8_e4m3fn = is_torch_e4m3fn_available and param.dtype == torch.float8_e4m3fn
+    if torch.is_floating_point(param) and not is_param_float8_e4m3fn:
+        param = param.to(dtype)
+
+    if not check_quantized_param(model, param_name):
+        set_module_tensor_to_device(model, param_name, device=0, value=param)
+    else:
+        create_quantized_param(
+            model, param, param_name, target_device=0, state_dict=original_state_dict, pre_quantized=True
+        )
+
+del original_state_dict
+gc.collect()
+
+print(compute_module_sizes(model)[""] / 1024 / 1204)
+
+pipe = FluxPipeline.from_pretrained(model_id, transformer=model, torch_dtype=dtype)
+pipe.enable_model_cpu_offload()  # save some VRAM by offloading the model to CPU. Remove this if you have enough GPU power
 
 prompt = "A mystic cat with a sign that says hello world!"
-image = pipe(prompt, guidance_scale=3.5, num_inference_steps=50, generator=torch.manual_seed(0)).images[0]
+image = pipe(prompt,
+             guidance_scale=3.5,
+             num_inference_steps=50,
+             generator=torch.manual_seed(0)
+             ).images[0]
 image.save("flux-nf4-dev-loaded.png")
