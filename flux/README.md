@@ -51,8 +51,7 @@ python flux_generation_nf4.py
 ### Notes:
 
 I've tested with num_inference_steps=4 and num_inference_steps=50.
-4 iterations takes about 6:40 of processing time (100s/it), and 50 iterations
-should take about 1:15:00 (90s/it), but it seems like the preparation time takes about 10-20 hours.
+50 iterations takes about 5:30 of processing time (avg of 6.6s/it).
 In general, as num_inference_steps increases, the quality of the image improves.
 The system RAM takes about 6-8GB and mostly VRAM determines the performance of image generation.
 If it runs with better GPU or change some parameters would improve the performance.
