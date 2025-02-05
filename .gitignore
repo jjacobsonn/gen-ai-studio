@@ -1,3 +1,5 @@
+comfyui/models/*
+
 .env
 .venv/
 

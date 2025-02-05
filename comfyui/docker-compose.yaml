@@ -8,15 +8,18 @@ services:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--entrypoints.web.address=:80"
+      - "--entrypoints.tailscale.address=:3000"
     ports:
       - "80:80"
       - "8080:8080"
+      - "3000:3000"
     networks:
       - web
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     labels:
-      - traefik.http.middlewares.auth.basicauth.users=user:$$apr1$$z5oBmA9L$$NeyTc1uDAG2.XD6PKgWgI.
+      # - traefik.http.middlewares.auth.basicauth.users=user:$$apr1$$z5oBmA9L$$NeyTc1uDAG2.XD6PKgWgI.
+      - traefik.http.middlewares.auth.basicauth.users=e2i:$$apr1$$CB6tL/o0$$Iw7.IR/MrjzUEHgATDGh.0
 
   comfyui:
     build:
@@ -30,7 +33,7 @@ services:
     networks:
       - web
     volumes:
-      - /home/sthom/ai/ComfyUI/models/:/app/models/
+      - /home/sthom/work/ai-paint/comfyui/models/:/app/models/checkpoints/
 
     deploy:
       resources:
@@ -41,10 +44,11 @@ services:
               capabilities: [gpu]
     labels:
       - traefik.enable=true
-      - traefik.http.routers.comfyui.entrypoints=web
+      - traefik.http.routers.comfyui.entrypoints=web,tailscale
       - traefik.http.routers.comfyui.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.comfyui.middlewares=auth
-      - traefik.http.middlewares.auth.basicauth.users=user:$$apr1$$z5oBmA9L$$NeyTc1uDAG2.XD6PKgWgI.
+      # - traefik.http.middlewares.auth.basicauth.users=user:$$apr1$$z5oBmA9L$$NeyTc1uDAG2.XD6PKgWgI.
+      - traefik.http.middlewares.auth.basicauth.users=e2i:$$apr1$$CB6tL/o0$$Iw7.IR/MrjzUEHgATDGh.0
 
 networks:
   web:
