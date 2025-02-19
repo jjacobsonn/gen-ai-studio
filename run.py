@@ -1,4 +1,3 @@
-# filepath: /home/jj/Git/ai-paint/run.py
 import os
 import sys
 

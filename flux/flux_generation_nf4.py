@@ -28,8 +28,8 @@ from diffusers import FluxTransformer2DModel, FluxPipeline
 import safetensors.torch
 import gc
 
-# Import our conversion functions
-from convert_nf4_flux import _replace_with_bnb_linear, create_quantized_param, check_quantized_param
+# IMPORTANT: Use a relative import for our conversion functions
+from .convert_nf4_flux import _replace_with_bnb_linear, create_quantized_param, check_quantized_param
 
 # Detect device
 device = "cuda" if torch.cuda.is_available() else "cpu"

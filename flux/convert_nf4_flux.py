@@ -11,11 +11,7 @@ DEVICE = torch.device("cuda" if USE_CUDA else "cpu")
 print(f"🔹 Using device: {DEVICE}")  # Debugging info
 
 def _replace_with_bnb_linear(model, method="nf4", has_been_replaced=False):
-    """
-    Replaces Linear layers with quantized bitsandbytes layers.
-    Recurses through model modules.
-    Returns the converted model and a boolean indicating if replacement occurred.
-    """
+    """Replaces Linear layers with quantized bitsandbytes layers."""
     for name, module in model.named_children():
         if isinstance(module, nn.Linear):
             with init_empty_weights():
@@ -39,23 +35,20 @@ def _replace_with_bnb_linear(model, method="nf4", has_been_replaced=False):
                         compress_statistics=False,
                         quant_type="nf4",
                     )
+
                 has_been_replaced = True
-                # Store the original class type for potential later use
                 model._modules[name].source_cls = type(module)
-                # Prevent gradients on these layers
                 model._modules[name].requires_grad_(False)
 
         if len(list(module.children())) > 0:
-            _, has_been_replaced = _replace_with_bnb_linear(module, method=method, has_been_replaced=has_been_replaced)
+            _, has_been_replaced = _replace_with_bnb_linear(
+                module, method=method, has_been_replaced=has_been_replaced
+            )
 
     return model, has_been_replaced
 
-
 def check_quantized_param(model, param_name: str) -> bool:
-    """
-    Checks whether a parameter is already quantized.
-    Accommodates for bias which might have been loaded normally.
-    """
+    """Checks if a parameter is already quantized."""
     module, tensor_name = get_module_from_name(model, param_name)
     if isinstance(module._parameters.get(tensor_name, None), bnb.nn.Params4bit):
         return True
@@ -63,7 +56,6 @@ def check_quantized_param(model, param_name: str) -> bool:
         return True
     else:
         return False
-
 
 def create_quantized_param(
     model,
@@ -75,19 +67,12 @@ def create_quantized_param(
     pre_quantized=False
 ):
     """
-    Creates and assigns a quantized parameter for the model.
-    
-    Uses pre_quantized path if a state_dict is provided containing quantized stats.
-    Forces CPU fallback if GPU is unavailable.
-    
-    This integration blends new device logic with Moon's original handling.
+    Creates and assigns a quantized parameter to the model.
+
+    Forces CPU mode if GPU is unavailable.
     """
-    # Use provided target_device or default to our DEVICE setting.
     if target_device is None or (target_device == "cuda" and not USE_CUDA):
-        target_device = torch.device("cpu")
-    elif isinstance(target_device, str):
-        # Ensure target_device is a torch.device object
-        target_device = torch.device(target_device)
+        target_device = "cpu"
 
     print(f"🛠️ Assigning `{param_name}` to device: {target_device}")
 
@@ -99,7 +84,6 @@ def create_quantized_param(
     old_value = getattr(module, tensor_name)
 
     if tensor_name == "bias":
-        # For bias, simply move to target_device if available
         new_value = param_value.to(target_device) if param_value is not None else old_value.to(target_device)
         new_value = torch.nn.Parameter(new_value, requires_grad=old_value.requires_grad)
         module._parameters[tensor_name] = new_value
@@ -108,35 +92,32 @@ def create_quantized_param(
     if not isinstance(module._parameters[tensor_name], bnb.nn.Params4bit):
         raise ValueError("This function only loads `Linear4bit components`.")
 
-    if (old_value.device == torch.device("meta") and
-        target_device != torch.device("meta") and
-        param_value is None):
+    if old_value.device == torch.device("meta") and target_device != "meta" and param_value is None:
         raise ValueError(f"{tensor_name} is on the meta device, we need a `value` to put in on {target_device}.")
 
     if pre_quantized:
-        # Verify that the provided state_dict includes necessary quantization stats.
-        if ((param_name + ".quant_state.bitsandbytes__fp4" not in state_dict) and
-            (param_name + ".quant_state.bitsandbytes__nf4" not in state_dict)):
+        if (param_name + ".quant_state.bitsandbytes__fp4" not in state_dict) and (
+                param_name + ".quant_state.bitsandbytes__nf4" not in state_dict
+        ):
             raise ValueError(
-                f"Supplied state dict for {param_name} does not contain `bitsandbytes__*` and possibly other quantized_stats components."
+                f"Supplied state dict for {param_name} does not contain `bitsandbytes__*` and possibly other `quantized_stats` components."
             )
+
         quantized_stats = {}
         for k, v in state_dict.items():
-            # Use startswith for edge cases with similarly named parameters.
-            if k.startswith(param_name + "."):
+            if param_name + "." in k and k.startswith(param_name):
                 quantized_stats[k] = v
                 if unexpected_keys is not None and k in unexpected_keys:
                     unexpected_keys.remove(k)
 
         new_value = bnb.nn.Params4bit.from_prequantized(
-            data=param_value.to(target_device),  # ensure correct device placement
+            data=param_value.to(target_device),  # Ensures correct device
             quantized_stats=quantized_stats,
             requires_grad=False,
             device=target_device,
         )
     else:
-        # If not pre-quantized, move the raw tensor to CPU and reinitialize on target_device.
-        new_value = param_value.to("cpu")
+        new_value = param_value.to("cpu")  # Force CPU fallback
         kwargs = old_value.__dict__
         new_value = bnb.nn.Params4bit(new_value, requires_grad=False, **kwargs).to(target_device)
 
