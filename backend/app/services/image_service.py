@@ -6,16 +6,14 @@ from uuid import uuid4
 from PIL import Image
 import torch
 import bitsandbytes as bnb
-from app.models.schemas import ImageResponse
+from ..models.schemas import ImageResponse
 
+# Ensure the flux path is in sys.path
 flux_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../flux"))
-if flux_path not in sys.path:
-    sys.path.insert(0, flux_path)  # Ensure Python finds `flux`
-print(f"🛠️ Debug: sys.path includes {sys.path}")
 if flux_path not in sys.path:
     sys.path.insert(0, flux_path)
 
-print(f"🛠️ Debug: sys.path includes {flux_path}")
+print(f"🛠️ Debug: sys.path includes {sys.path}")
 
 try:
     from flux.flux_generation_nf4 import pipe  
@@ -23,19 +21,19 @@ except ModuleNotFoundError:
     import flux.flux_generation_nf4 as flux_gen
     pipe = flux_gen.pipe
 
-# ✅ Detect if CUDA is available
+# Detect if CUDA is available
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"🚀 Using device: {device}")
 
-# ✅ If no CUDA is available, prevent any GPU-based errors
+# If no CUDA is available, prevent any GPU-based errors
 if device == "cpu":
     os.environ["BITSANDBYTES_NOWELCOME"] = "1"  # Silence GPU warnings
     os.environ["CUDA_VISIBLE_DEVICES"] = "-1"  # Prevent CUDA initialization
 
 try:
-    pipe.to(device)  # ✅ Move model to available device
+    pipe.to(device)  # Move model to available device
     if device == "cuda":
-        pipe.enable_model_cpu_offload()  # ✅ Offload model if needed
+        pipe.enable_model_cpu_offload()  # Offload model if needed
 except AttributeError:
     print("⚠️ Offload not available, running normally...")
 
@@ -43,7 +41,7 @@ def generate_image_with_moon(prompt: str) -> str:
     """Generates an image using Moon's Flux pipeline and returns it as a base64 string."""
     image = pipe(
         prompt,
-        height=256,  # ✅ Lower resolution to reduce memory usage
+        height=256,  # Lower resolution to reduce memory usage
         width=256,   
         guidance_scale=2.5,  
         num_inference_steps=10,  
