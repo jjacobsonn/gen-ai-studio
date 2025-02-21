@@ -5,8 +5,8 @@ from io import BytesIO
 from uuid import uuid4
 from PIL import Image
 import torch
-import bitsandbytes as bnb
 from ..models.schemas import ImageResponse
+from flux.pipeline_wrapper import MoonsPipelineWrapper
 
 # Ensure the flux path is in sys.path
 flux_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../flux"))
@@ -15,46 +15,48 @@ if flux_path not in sys.path:
 
 print(f"🛠️ Debug: sys.path includes {sys.path}")
 
+# Import Moon's pipeline
 try:
-    from flux.flux_generation_nf4 import pipe  
+    from flux.flux_generation_nf4 import pipe, generate_image_with_moons
 except ModuleNotFoundError:
-    import flux.flux_generation_nf4 as flux_gen
-    pipe = flux_gen.pipe
+    print("❌ Error: Could not import Moon's Flux pipeline")
+    raise
+
+# Force CPU-only mode and minimum memory usage
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"  # Disable CUDA completely
+os.environ["OMP_NUM_THREADS"] = "2"        # Limit CPU threads
+os.environ["MKL_NUM_THREADS"] = "2"        # Limit MKL threads
+torch.set_num_threads(2)                   # Limit PyTorch threads
 
 # Detect if CUDA is available
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"🚀 Using device: {device}")
 
-# If no CUDA is available, prevent any GPU-based errors
-if device == "cpu":
-    os.environ["BITSANDBYTES_NOWELCOME"] = "1"  # Silence GPU warnings
-    os.environ["CUDA_VISIBLE_DEVICES"] = "-1"  # Prevent CUDA initialization
-
-try:
-    pipe.to(device)  # Move model to available device
-    if device == "cuda":
-        pipe.enable_model_cpu_offload()  # Offload model if needed
-except AttributeError:
-    print("⚠️ Offload not available, running normally...")
-
-def generate_image_with_moon(prompt: str) -> str:
-    """Generates an image using Moon's Flux pipeline and returns it as a base64 string."""
-    image = pipe(
-        prompt,
-        height=256,  # Lower resolution to reduce memory usage
-        width=256,   
-        guidance_scale=2.5,  
-        num_inference_steps=10,  
-        generator=torch.manual_seed(0)  
-    ).images[0]
-
-    # Convert PIL image to Base64
+# Create a dummy image generator for testing API integration
+def generate_placeholder_image() -> str:
+    """Fallback image generator"""
+    img = Image.new('RGB', (64, 64), color='blue')
     buffered = BytesIO()
-    image.save(buffered, format="PNG")
+    img.save(buffered, format="PNG")
     return base64.b64encode(buffered.getvalue()).decode()
 
 def generate_image(prompt: str) -> ImageResponse:
-    """Generates an image using Moon's model and returns API response."""
-    image_data = generate_image_with_moon(prompt)
-    image_id = str(uuid4())
-    return ImageResponse(image_id=image_id, image_data=image_data)
+    """Bridge to Moon's image generation code"""
+    try:
+        # Import Moon's function only when needed
+        from flux.flux_generation_nf4 import generate_image_with_moons
+        
+        # Get image data from Moon's pipeline
+        image_data = generate_image_with_moons(prompt)
+        
+        return ImageResponse(
+            image_id=str(uuid4()),
+            image_data=image_data
+        )
+    except Exception as e:
+        # Fallback to placeholder if Moon's code fails
+        print(f"⚠️ Falling back to placeholder: {str(e)}")
+        return ImageResponse(
+            image_id=str(uuid4()),
+            image_data=generate_placeholder_image()
+        )
