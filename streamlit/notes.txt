@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # In my app.py file I can't figure out how to center the titles or how to 
 # manipulate the text in small adjustments
 
@@ -9,3 +10,36 @@ Objectives:
 Learn what Docker is
 Website needs : 1 Page to showcase images, 1 Page to generate and SAVE
 Learn how to read documentation (Google streamlit and click on 'docs')
+||||||| empty tree
+=======
+# In my app.py file I can't figure out how to center the titles or how to 
+# manipulate the text in small adjustments
+
+# I also dont know how to allign text to the right side
+
+1-13-25
+
+Objectives:
+Learn what Docker is
+Website needs : 1 Page to showcase images, 1 Page to generate and SAVE
+Learn how to read documentation (Google streamlit and click on 'docs')
+
+1-19-25
+
+I have almost finished the display page for the photos, I think that they could
+use the ability to download photos? Maybe not? I think ill try it
+Link: https://docs.streamlit.io/develop/api-reference/widgets/st.download_button
+
+Text Box: https://docs.streamlit.io/develop/api-reference/widgets/st.text_area
+
+Logo: https://docs.streamlit.io/develop/api-reference/media/st.logo
+
+Progress Bar: https://docs.streamlit.io/develop/api-reference/status/st.progress
+
+didrectory of images
+you can use ls and turn it into a list of paths, make it into a dictionary 
+so that I dont have to import it all individually 
+
+svelt sites 
+skeleton ui
+>>>>>>> 2bab29123377aee040eb678c198d3e247dd89907

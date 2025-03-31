@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 services:
   traefik:
     image: traefik:latest
@@ -48,3 +49,60 @@ services:
 
 networks:
   web:
+||||||| empty tree
+=======
+services:
+  traefik:
+    image: traefik:latest
+    restart: unless-stopped
+    command:
+      # - "--log.level=DEBUG"
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.tailscale.address=:3000"
+    ports:
+      - "80:80"
+      - "8080:8080"
+      - "3000:3000"
+    networks:
+      - web
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    labels:
+      # - traefik.http.middlewares.auth.basicauth.users=user:$$apr1$$z5oBmA9L$$NeyTc1uDAG2.XD6PKgWgI.
+      - traefik.http.middlewares.auth.basicauth.users=e2i:$$apr1$$CB6tL/o0$$Iw7.IR/MrjzUEHgATDGh.0
+
+  comfyui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - traefik
+    # ports:
+    #   - "8188:8188"
+    networks:
+      - web
+    volumes:
+      - /home/sthom/work/ai-paint/comfyui/models/:/app/models/checkpoints/
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.comfyui.entrypoints=web,tailscale
+      - traefik.http.routers.comfyui.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.comfyui.middlewares=auth
+      # - traefik.http.middlewares.auth.basicauth.users=user:$$apr1$$z5oBmA9L$$NeyTc1uDAG2.XD6PKgWgI.
+      - traefik.http.middlewares.auth.basicauth.users=e2i:$$apr1$$CB6tL/o0$$Iw7.IR/MrjzUEHgATDGh.0
+
+networks:
+  web:
+>>>>>>> 2bab29123377aee040eb678c198d3e247dd89907

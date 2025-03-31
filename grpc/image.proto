@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+// input image, dimension(width, height)
+message FluxImage {
+    string name = 1;
+    string type = 2;
+    repeated int32 dimension = 3;
+    repeated int32 offset = 4;
+    bytes data = 5;
+}
+
+message EmptyReply {}
+
+// service
+service ImageServer {
+    rpc setImage(FluxImage) returns (EmptyReply) {}
+}
